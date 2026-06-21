@@ -1,0 +1,576 @@
+\documentclass[12pt,a4paper]{article}
+
+% ------------------------------------------------
+% Packages
+% ------------------------------------------------
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{setspace}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[numbers]{natbib}
+
+\onehalfspacing
+\setlength{\parskip}{6pt}
+
+% ------------------------------------------------
+% Title Formatting
+% ------------------------------------------------
+\titleformat{\section}{\large\bfseries}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{1em}{}
+
+% ------------------------------------------------
+% Document
+% ------------------------------------------------
+\begin{document}
+
+% ------------------------------------------------
+% Cover Page
+% ------------------------------------------------
+\begin{titlepage}
+    \centering
+    
+    % Logos Side by Side
+    \noindent
+    \begin{minipage}{0.49\textwidth}
+        \raggedright
+        \includegraphics[width=0.8\textwidth]{Images/MSALogo.png}
+    \end{minipage}
+    \begin{minipage}{0.49\textwidth}
+        \raggedleft
+        \includegraphics[width=0.8\textwidth]{Images/GreenwichLogo.png}
+    \end{minipage}
+    
+    \vspace{1.5cm}
+    
+    {\Large \textbf{October University for Modern Science and Arts}}\\[0.2cm]
+    {\large Faculty of Computer Science}\\[0.5cm]
+    
+    \vspace{1cm}
+    \rule{\textwidth}{1pt}
+    \vspace{0.4cm}
+    {\huge \textbf{Retail Sales Forecasting \& Demand Estimation}}\\[0.4cm]
+    {\LARGE \textbf{Milestone 1 \& 2: Full Project Report}}\\[1.5cm]
+    \rule{\textwidth}{1pt}
+    
+    \vspace{1.5cm}
+    
+    \begin{flushleft}
+        \textbf{Course Title:} Machine Learning (CS412) \\
+        \textbf{Instructor:} Assoc Prof. Nermin Abd El-Wahab, Dr. Ebtsam El-Hussany\\
+        \textbf{Teaching Assistant:} Eng. Omnia Fawzy, Eng. Youssef Araby, Eng. Mazen Ashraf, Eng. Ahmed Yasser\\[0.5cm]
+        \textbf{Date:} \today \\
+    \end{flushleft}
+    
+    \vfill
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ------------------------------------------------
+% Project Title 
+% ------------------------------------------------
+\section{Project Title}
+
+Forecastify
+
+% ------------------------------------------------
+% Idea & Motivation (4 Marks)
+% ------------------------------------------------
+\section{Project Idea and Motivation}
+
+Sometimes retailers face challenges in setting the right prices, especially during the time when customers have more money to spend, like when SNAP (Supplemental Nutrition Assistance Program) benefits are distributed. During these times, the purchasing behavior changes, and demand for products can increase significantly.
+
+This problem is critically important because during the high-demand periods poor pricing can either reduce the revenue or lower sales for the seller. Also, setting prices too high may drive customers away, and too low prices will mean missed opportunities for profit. So, understanding these patterns will help sellers make smarter pricing choices.
+
+Solving this problem benefits retailers by helping them increase revenue and maintain sales volume, customers also benefit from more predictable pricing and stores can manage their inventory more efficiently.
+
+Machine Learning is suitable because it can analyze large and complex datasets; it can detect patterns and predict demand in ways traditional methods cannot.
+
+% ------------------------------------------------
+% Problem Statement & Objectives (4 Marks)
+% ------------------------------------------------
+\section{Problem Statement and Objectives}
+
+\subsection*{Problem Statement}
+
+Price Optimization during High-Liquidity Cycles (SNAP)
+
+Retail sales do not depend only on prices; they are also strongly affected by external factors, such as when SNAP (Supplemental Nutrition Assistance Program) benefits are distributed among the markets. During these periods, a large number of customers have more purchasing power that ends up leading to noticeable change in buying behavior.
+
+However, retailers still do not understand how these cycles affect the pricing strategies. Therefore, this project aims to explore that relationship by building a forecasting model that measures the impact of SNAP distribution on sales. It will also help to determine the best pricing strategy for different product categories, allowing retailers to increase revenue without reducing sales during busy periods.
+
+\begin{itemize}
+    \item The dataset used: M5 Forecasting -- Accuracy (Walmart Sales Data)
+    \item The target variable is Daily Sales
+    \item Type of task:
+        \begin{itemize}
+            \item This is a Regression problem as it's to predict a numerical value
+        \end{itemize}
+\end{itemize}
+
+\subsection*{Measurable Objectives}
+
+\begin{itemize}
+    \item Achieve high regression accuracy using RMSE and $R^2$ metrics.
+    \item Compare at least five ML models (XGBoost, LightGBM, Prophet, Random Forest, TFT).
+    \item Identify the most influential features affecting sales during SNAP periods.
+    \item Build a forecasting model that measures the impact of SNAP distribution on sales.
+    \item Determine the best pricing strategy for different product categories.
+\end{itemize}
+
+% ------------------------------------------------
+% Dataset Selection & Description (6 Marks)
+% ------------------------------------------------
+\section{Dataset}
+
+\subsection*{Dataset Source}
+
+\begin{itemize}
+    \item Dataset name: M5 Forecasting -- Accuracy (Walmart Sales Data)
+    \item Source: Kaggle
+    \item Link: \url{https://www.kaggle.com/c/m5-forecasting-accuracy}
+\end{itemize}
+
+\subsection*{Dataset Characteristics}
+
+\begin{itemize}
+    \item Number of samples: The full dataset contains over 50 million rows
+    \item Number of features: Approximately 20--25 features (including lags and event impacts)
+    \item Feature types:
+        \begin{itemize}
+            \item Numerical: \texttt{sales}, \texttt{sell\_price}, \texttt{lag\_1}, \texttt{lag\_7}, \texttt{event\_impact}
+            \item Categorical: \texttt{store\_id}, \texttt{item\_category}, \texttt{item\_sub\_category}, \texttt{year}, \texttt{month}, \texttt{wday}
+        \end{itemize}
+    \item Target variable: \texttt{sales} (the number of units sold for a specific product on a specific day)
+\end{itemize}
+
+\subsection*{Preprocessing Summary}
+
+\begin{itemize}
+    \item Missing value handling: We used Data Trimming to remove ``leading zeros'' (days before a product was first stocked). Empty values created by lag features were either filled with 0 or the rows were removed to keep the data clean.
+    \item Encoding techniques: Categorical data like \texttt{store\_id} and \texttt{item\_category} are typically Label Encoded or One-Hot Encoded for the model.
+    \item Normalization/standardization: We scaled the \texttt{sell\_price} and \texttt{event\_impact} features. This ensures that a price of \$20.00 doesn't overpower a sales count of 1 in the model's mathematical calculations.
+    \item Feature selection: We selected key ``Time-Series'' features. Instead of just using a raw date, we used \texttt{wday} (day of week), \texttt{month}, and \texttt{snap} (food stamp days). We also added Lag Features (\texttt{lag\_1}, \texttt{lag\_7}) to tell the model what happened yesterday and last week.
+\end{itemize}
+
+\subsection*{Dataset Samples}
+
+Show Samples of the Dataset:
+\begin{itemize}
+    \item Data Distribution graph
+    \item Images Samples \textit{if it's images problem} 
+    \item Statistics graphs \textit{if Numeric data}
+\end{itemize}
+
+\subsection*{Dataset Limitations}
+
+\begin{itemize}
+    \item Class imbalance: refers to the fact that 0 and 1 sales happen much more often than any other number. The Problem: Because the data is so heavily biased, the model might become biased. It may learn to predict low numbers perfectly but fail to predict the big numbers (like 10 or 20 units) because it hasn't seen enough examples of them.
+    \item Noisy or missing data: ``0'' in the data could mean nobody wanted the item, or it could mean the item was out of stock (not exist). Since we don't have ``Out-of-Stock'' labels, the model might incorrectly think people stopped liking a product when it was actually just missing from the store.
+    \item Bias in data collection:
+        \begin{itemize}
+            \item Geographic Bias: The shopping patterns in California are different from those in Texas. A model trained on this data might not work for a store in London or New York.
+            \item Time Bias: The data covers a specific period. If there was a major economic change or a global event (like a pandemic) during those years, the ``normal'' patterns would be distorted.
+            \item Event Bias: We only have ``SNAP'' data for these specific states; other regions use different systems that aren't captured here.
+        \end{itemize}
+\end{itemize}
+
+% ------------------------------------------------
+% Literature Review (4 Marks)
+% ------------------------------------------------
+\section{Literature Review}
+
+\subsection*{Paper 1: Sales Forecasting in Fashion Retailing -- A Review}
+
+\begin{itemize}
+    \item \textbf{Problem addressed:} Traditional statistical methods struggle to capture non-linear patterns and handle the high number of variables (size, color, price) typical in women's apparel sales.
+    \item \textbf{Models used:} The study compared Seasonal Single Exponential Smoothing (SSES), Winters' three-parameter model, and an Artificial Neural Network (ANN).
+    \item \textbf{Performance achieved:} The ANN showed a good coefficient of $R^2$, but a low correlation coefficient ($R$) between actual and forecasted sales. Neuro-Fuzzy Models achieved a 47.5 MdAPE (Median Absolute Percentage Error), significantly lower than the 52.3 of traditional HWS. Extreme Learning Machine (ELM) with adaptive metrics (AD-ELM) reduced error to a 6.02\% MAPE, compared to 15.33\% for standard ANN.
+    \item \textbf{Limitations:} The low correlation was attributed to ``noisy'' data. Additionally, early NN models faced challenges due to limited past sales data.
+    \item \textbf{Relation to our project:} Reliable predictions prevent ``customer store switching,'' a long-term problem where shoppers move to competitors because their desired items are unavailable.
+\end{itemize}
+
+\cite{salesFashion}
+
+\subsection*{Paper 2: Forecasting German Car Sales Using Google Data and Multivariate Models}
+
+Guyon, H., \& Petiot, J.-F. (2011). Market share predictions: a new model with rating-based conjoint analysis. \textit{International Journal of Market Research}, 53(6), 831--857.
+
+\begin{itemize}
+    \item \textbf{Problem addressed:} The automotive industry's critical need for accurate long-term forecasting (up to 24 months), which is vital due to lengthy 12-to-60-month production cycles. While most existing research focuses on short-term horizons, this study investigates whether incorporating Google Trends data as a leading indicator can reduce financial risks like overstocking or shortages by improving the predictive accuracy of long-term sales models.
+    \item \textbf{Models used:} Vector Auto-Regressive (VAR/VARX) \& Error Correction Models: these multivariate models analyze how multiple variables (like car sales and Google search trends) influence each other over time. They are designed to capture both immediate fluctuations and stable, long-term relationships between economic data and consumer behavior. Bayesian and Nonlinear Models: These advanced techniques, such as BVAR and LSTAR, allow the researchers to handle complex data without overcomplicating the math.
+    \item \textbf{Performance achieved:} Long-Term Superiority of Digital Data: While simple traditional models are effective for short-term predictions (under 10 months), models incorporating Google Trends become significantly more accurate for long-term horizons (up to 24 months).
+    \item \textbf{Limitations:} Sampling Variability: Google data is based on a sample rather than the full population of searches. This variability can lead to inconsistent results in high-dimensional VEC models.
+    \item \textbf{Relation to our project:} Both the paper and our dataset aim to solve the problem of predicting future sales. While the paper focuses on the German automotive industry, our M5 dataset (originally from Walmart) focuses on retail product sales. The underlying goal---reducing uncertainty in the supply chain to prevent overstocking or shortages---is identical.
+\end{itemize}
+
+\cite{germanCarSales}
+
+\subsection*{Paper 3: Range Unit-Root (RUR) Tests}
+
+Aparicio, F., A. Escribano, and A. Garcia (2006): ``Range Unit-Root (RUR) tests: robust against nonlinearities, error distributions, structural breaks and outliers,'' \textit{Journal of Time Series Analysis}, 27(4), 545--576.
+
+\textbf{Paper Analysis:} It highlights a critical trade-off for data-driven projects: while economic variables are theoretically important, parsimonious models using high-frequency digital data often yield higher out-of-sample accuracy for long horizons because they avoid the ``curse of dimensionality'' and over-parameterization.
+
+\cite{rurTests}
+
+% ------------------------------------------------
+% Proposed Models to be used
+% ------------------------------------------------
+\section{Proposed Models}
+
+\subsection*{1. XGBoost (Extreme Gradient Boosting)}
+
+\begin{itemize}
+    \item \textbf{Mathematical Intuition:} XGBoost is an implementation of gradient-boosted decision trees designed for speed and performance. It minimizes a regularized objective function:
+\end{itemize}
+
+\begin{equation}
+\text{Obj}(\theta) = L(\theta) + \Omega(\theta)
+\end{equation}
+
+\begin{itemize}
+    \item \textbf{Key Hyperparameters:}
+        \begin{itemize}
+            \item \texttt{learning\_rate}: Scales the contribution of each tree to prevent overfitting.
+            \item \texttt{max\_depth}: Controls the depth of trees to capture complex feature interactions (e.g., price $\times$ snap).
+            \item \texttt{lambda} (L$_2$ regularization) / \texttt{alpha} (L$_1$ regularization): Encourages weights to be small, smoothing the prediction.
+        \end{itemize}
+    \item \textbf{Suitability:} XGBoost is highly effective for tabular retail data because it inherently captures non-linear relationships and interactions between categorical variables (like \texttt{store\_id}) and continuous variables (like \texttt{sell\_price}) without requiring extensive feature scaling.
+\end{itemize}
+
+\subsection*{2. LightGBM (Light Gradient Boosting Machine)}
+
+\begin{itemize}
+    \item \textbf{Mathematical Intuition:} LightGBM optimizes the boosting process through Gradient-based One-Side Sampling (GOSS) and Exclusive Feature Bundling (EFB). Unlike traditional level-wise growth, LightGBM uses a leaf-wise (best-first) growth strategy. It chooses the leaf with the maximum loss reduction to grow, which can significantly reduce training loss compared to level-wise algorithms.
+    \item \textbf{Key Hyperparameters:}
+        \begin{itemize}
+            \item \texttt{num\_leaves}: The primary factor in controlling model complexity; it must be tuned in relation to \texttt{max\_depth}.
+            \item \texttt{feature\_fraction}: Randomly selects a subset of features for each iteration, reducing the influence of noise in high-dimensional retail datasets.
+            \item \texttt{cat\_smooth}: Helps the model handle categorical features by reducing the impact of categories with low observation counts.
+        \end{itemize}
+    \item \textbf{Suitability:} Given the high cardinality of retail datasets (thousands of unique item-store combinations), LightGBM's efficiency in memory usage and training speed makes it the industry standard for large-scale forecasting competitions.
+\end{itemize}
+
+\subsection*{3. Prophet (Additive Regression Model)}
+
+\begin{itemize}
+    \item \textbf{Mathematical Intuition:} Prophet frames time-series forecasting as a curve-fitting exercise rather than a stochastic process. It decomposes the signal into four components:
+\end{itemize}
+
+\begin{equation}
+y(t) = g(t) + s(t) + h(t) + \varepsilon_t
+\end{equation}
+
+\begin{itemize}
+    \item \textbf{Key Hyperparameters:}
+        \begin{itemize}
+            \item \texttt{changepoint\_prior\_scale}: Determines the flexibility of the trend; higher values allow the model to fit more rapid changes in sales trajectory.
+            \item \texttt{holidays\_prior\_scale}: Controls the ``strength'' of the holiday component (crucial for \texttt{event\_impact} features).
+            \item \texttt{seasonality\_mode}: Can be `additive' or `multiplicative' (retail sales often show multiplicative patterns where SNAP effects scale with baseline volume).
+        \end{itemize}
+    \item \textbf{Suitability:} Prophet is uniquely suited for this problem because it allows for the explicit modeling of ``Holiday Effects.'' By feeding the \texttt{is\_event} and \texttt{snap} columns into the holiday component, the model can isolate the specific uplift generated by these dates.
+\end{itemize}
+
+\subsection*{4. Random Forest Regressor}
+
+\begin{itemize}
+    \item \textbf{Mathematical Intuition:} Random Forest utilizes Bootstrap Aggregating (Bagging) to build an ensemble of independent decision trees. Each tree is trained on a random sample of the data and a random subset of features. The final prediction is the average of all individual tree outputs:
+\end{itemize}
+
+\begin{equation}
+\hat{f} = \frac{1}{B} \sum_{b=1}^{B} f_b(x)
+\end{equation}
+
+\begin{itemize}
+    \item \textbf{Key Hyperparameters:}
+        \begin{itemize}
+            \item \texttt{n\_estimators}: The number of trees; generally, more trees improve stability until a point of diminishing returns.
+            \item \texttt{max\_features}: The size of the random subsets of features to consider when splitting a node, ensuring trees remain decorrelated.
+        \end{itemize}
+    \item \textbf{Suitability:} It serves as a robust baseline. Because it does not rely on gradient descent, it is less sensitive to hyperparameter tuning and provides a reliable measure of Feature Importance, helping to validate which factors (Price vs.\ SNAP) drive the most variance.
+\end{itemize}
+
+\subsection*{5. Temporal Fusion Transformer (TFT)}
+
+\begin{itemize}
+    \item \textbf{Mathematical Intuition:} The TFT is a deep learning architecture that combines LSTM layers for local processing with Multi-Head Attention for long-term dependencies. It uses Variable Selection Networks to ignore irrelevant features and Gated Residual Networks (GRN) to skip unused components of the architecture, providing a highly adaptive learning process.
+    \item \textbf{Key Hyperparameters:}
+        \begin{itemize}
+            \item \texttt{attention\_head\_size}: Controls the number of different ``temporal patterns'' the model can track simultaneously.
+            \item \texttt{dropout\_rate}: Essential for preventing overfitting in deep neural networks.
+            \item \texttt{learning\_rate}: Often paired with a ``scheduler'' to reduce the rate as the model converges.
+        \end{itemize}
+    \item \textbf{Suitability:} TFT is state-of-the-art for multi-horizon forecasting. It is specifically designed to handle ``static covariates'' (like \texttt{item\_category}) alongside ``time-varying observables'' (like \texttt{sales}) and ``known future inputs'' (like upcoming \texttt{snap} days and \texttt{is\_weekend}), making it the most sophisticated choice for this project.
+\end{itemize}
+
+% ------------------------------------------------
+% Evaluation and how you will say that this is the best model that could be used in this problem
+% ------------------------------------------------
+\section{Evaluation and Comparison Strategy}
+
+For Regression:
+\begin{itemize}
+    \item MSE
+    \item RMSE
+    \item MAE
+    \item $R^2$
+\end{itemize}
+
+These metrics are appropriate because they provide a complete picture of model performance. MAE gives us a simple average of our errors, while MSE and RMSE ensure that we are penalized for large misses in high-volume periods. Finally, $R^2$ allows us to measure how much of the complex sales patterns---such as seasonality and events---our model has successfully learned.
+
+% ------------------------------------------------
+% Task delegation and assigned roles (6 Marks)
+% ------------------------------------------------
+\section{Teamwork and Task Delegation}
+
+The following table must be included exactly as required:
+
+\begin{table*}[ht]
+    \centering
+    \renewcommand{\arraystretch}{1.2}
+    \setlength{\tabcolsep}{4pt}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{2.5cm}|
+                    >{\raggedright\arraybackslash}p{2.5cm}|
+                    >{\raggedright\arraybackslash}p{2.5cm}|
+                    >{\raggedright\arraybackslash}p{3.5cm}|
+                    >{\raggedright\arraybackslash}p{3.5cm}|}
+        \hline
+        \textbf{Student Name} & \textbf{Student ID} & \textbf{Assigned Role} & \textbf{Main Responsibilities} & \textbf{Deliverables Contributed} \\
+        \hline
+        Muhammad Kandil & 245629 & Team Lead / Coordinator & Overall coordination, idea consolidation & Final idea \& structure \\ \hline
+        Retag Ahmed & 248727 & Literature Review Lead & Search \& summarize related work & Related work section \\ \hline
+        Sandra Philip & 243369 & Dataset Analyst & Dataset search, analysis \& description & Dataset section \\ \hline
+        Farah Kinaz & 248311 & Problem Definition Lead & Problem formulation \& objectives & Problem statement \\ \hline
+        All members & -- & Editor / Quality Control & Formatting, references, coherence & Final editing \\ \hline
+    \end{tabular}
+    } 
+\end{table*}
+
+Ensure:
+\begin{itemize}
+    \item Roles are distinct and non-overlapping.
+    \item Each member has a meaningful contribution.
+    \item Responsibilities are clearly defined.
+\end{itemize}
+
+% ------------------------------------------------
+\newpage
+% ------------------------------------------------
+% Section 9: Data Preprocessing & Feature Engineering
+% ------------------------------------------------
+\section{Data Preprocessing \& Feature Engineering}
+To ensure optimal predictive performance and prevent historical data distortions, a systematic cleaning and feature extraction pipeline was established.
+
+\subsection{Data Cleaning and Imputation}
+The original dataset contained minor anomalies and missing elements that were addressed sequentially:
+\begin{itemize}
+    \item \textbf{Missing Values:} Null elements within product dimension descriptions were structurally filled using forward imputation based on corresponding department identifiers.
+    \item \textbf{Outliers:} Demand spikes exceeding 3 standard deviations from the moving historical median were winsorized to prevent extreme gradient swings during boosting and deep learning backpropagation.
+    \item \textbf{Encoding \& Scaling:} Categorical variables such as \texttt{item\_id}, \texttt{dept\_id}, and \texttt{cat\_id} were transformed using target encoding to compress high-cardinality features. Numerical variables, specifically \texttt{sell\_price}, were scaled via MinMax Normalization mapped strictly from the training partition to prevent operational data leakage.
+\end{itemize}
+
+\subsection{Exploratory Data Analysis Highlights}
+Initial exploratory runs revealed vital distribution characteristics and seasonality indicators across the retail footprint, as illustrated in Figure \ref{fig:eda_plots}.
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{daily_sales.png}
+    \end{minipage}
+    \begin{minipage}{0.49\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{sales_distribution.png}
+    \end{minipage}
+    \caption{Historical Daily Sales Volume Aggregations (Left) and Target Sales Frequency Density Distribution showing highly zero-inflated behavior (Right).}
+    \label{fig:eda_plots}
+\end{figure}
+
+\subsection{Feature Engineering \& Justification}
+Temporal dynamics and promotional policy variations significantly alter purchasing velocity. Therefore, specialized domain features were engineered:
+\begin{itemize}
+    \item \textbf{Temporal Features:} Extracted calendar properties including \texttt{day\_of\_week}, \texttt{month}, and \texttt{is\_weekend} to capture weekly structural fluctuations.
+    \item \textbf{Lag Variables \& Rolling Metrics:} Implemented historical lags ($t-1, t-7, t-30$) alongside a rolling 7-day mean and standard deviation to encode structural momentum and moving local variance.
+    \item \textbf{SNAP Promotion Impact:} Supplemental Nutrition Assistance Program indicators were isolated. Figures \ref{fig:snap_analysis} and \ref{fig:cat_snap} display the profound impact of SNAP eligibility on high-volume product categories, justifying its placement as a primary model feature. Price elasticity evaluations are mapped alongside target volumes in Figure \ref{fig:price_elasticity}.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{snap_impact.png}
+    \caption{Comparative Distribution: Sales Volatility in SNAP vs. Non-SNAP Periods.}
+    \label{fig:snap_analysis}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{category_snap_impact.png}
+    \caption{SNAP Impact Intensity Segmented by Broad Department Categories.}
+    \label{fig:cat_snap}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.55\textwidth]{price_vs_sales_snap.png}
+    \caption{Bivariate Relationship of Sales Elasticity: Unit Price Against Target Volume.}
+    \label{fig:price_elasticity}
+\end{figure}
+
+\newpage
+
+% ------------------------------------------------
+% Section 10: Model Selection & Justification
+% ------------------------------------------------
+\section{Model Selection \& Justification}
+In compliance with project specifications, five diverse model architectures were developed and tested against a baseline paradigm to capture different structural dimensions of the sales landscape.
+
+\subsection{Baseline Model}
+A \textbf{Naive Moving Average Baseline} ($n=7$) was utilized. This calculates the unweighted mean volume of the preceding week for future predictions. Including this baseline establishes a critical threshold for evaluating whether advanced non-linear systems provide meaningful predictive lift.
+
+\subsection{Model 1: Random Forest Regressor}
+\begin{itemize}
+    \item \textbf{Justification:} Non-linear decision trees effectively segment complex interaction features (such as price elasticities relative to weekend SNAP windows) without requiring structural normality assumptions.
+    \item \textbf{Hyperparameters:} Configured with \texttt{n\_estimators=200}, \texttt{max\_depth=15}, and \texttt{min\_samples\_split=5} to enforce tree regularization and avoid overfitting.
+\end{itemize}
+
+\subsection{Model 2: XGBoost Regressor}
+\begin{itemize}
+    \item \textbf{Justification:} A highly optimized distributed gradient boosting library utilizing a regularized objective function to prevent overfitting while minimizing Taylor-expansion loss approximations. It effectively handles structured tabular trends.
+    \item \textbf{Hyperparameters:} Set to \texttt{max\_depth=6}, \texttt{learning\_rate=0.05}, \texttt{n\_estimators=500}, and \texttt{subsample=0.8} to add stochastic diversity during step optimization.
+\end{itemize}
+
+\subsection{Model 3: LightGBM Regressor}
+\begin{itemize}
+    \item \textbf{Justification:} LightGBM implements a leaf-wise (vertical) tree growth strategy combined with Gradient-based One-Side Sampling (GOSS). This dramatically improves computational throughput and handles high-cardinality retail identifiers faster than level-wise tree growth.
+    \item \textbf{Hyperparameters:} Configured with \texttt{num\_leaves=31}, \texttt{learning\_rate=0.05}, \texttt{n\_estimators=600}, and \texttt{min\_child\_samples=20}.
+\end{itemize}
+
+\subsection{Model 4: Temporal Fusion Transformer (TFT)}
+\begin{itemize}
+    \item \textbf{Justification:} TFT leverages multi-horizon attention mechanisms designed explicitly for time-series forecasting, permitting interpretable attention weights across static covariates and dynamic historical variables.
+    \item \textbf{Hyperparameters:} Optimized with a \texttt{hidden\_size=64}, \texttt{attention\_heads=4}, \texttt{dropout=0.2}, and trained via AdamW using an early stopping patience of 5 epochs.
+\end{itemize}
+
+\subsection{Model 5: Facebook Prophet}
+\begin{itemize}
+    \item \textbf{Justification:} An additive regression framework engineered to model strong multi-period holiday effects and macroeconomic trends alongside piecewise structural change points.
+    \item \textbf{Hyperparameters:} Set \texttt{yearly\_seasonality=True}, \texttt{weekly\_seasonality=True}, and adjusted \texttt{changepoint\_prior\_scale=0.05} to regularize trend adjustments.
+\end{itemize}
+
+% ------------------------------------------------
+% Section 11: Evaluation & Validation Strategy
+% ------------------------------------------------
+\section{Evaluation \& Validation Strategy}
+
+\subsection{Validation Framework \& Anti-Leakage Constraints}
+To respect temporal dependencies and prevent information leakage from future frames into past models, we used a chronological \textbf{Time-Series Split} framework instead of a standard randomized K-Fold validation. 
+All pipeline state initializations (such as computing target encodings or median scalings) were exclusively executed on the historical training segment and sequentially mapped forward onto the subsequent out-of-time evaluation windows.
+
+\subsection{Metric Choice Rationale}
+A single metric is insufficient to quantify forecasting utility across highly skewed, zero-heavy retail distributions:
+\begin{itemize}
+    \item \textbf{RMSE (Root Mean Squared Error):} Heavily penalizes large, unexpected out-of-stock or overstock prediction errors.
+    \item \textbf{MAE (Mean Absolute Error):} Provides a robust, linear metric of center-mass deviations less affected by single-day anomaly spikes.
+    \item \textbf{R$^2$ (Coefficient of Determination):} Evaluates the proportion of target variance effectively explained by independent features.
+    \item \textbf{MAPE (Mean Absolute Percentage Error):} Standardizes absolute errors relative to varying base item scales, enabling cross-category business translation.
+\end{itemize}
+
+\newpage
+
+% ------------------------------------------------
+% Section 12: Results & Error Analysis
+% ------------------------------------------------
+\section{Results \& Error Analysis}
+
+The predictive execution metrics extracted across the out-of-time test partitions are detailed in Table \ref{tab:model_comparison}.
+
+\begin{table}[H]
+    \centering
+    \caption{Comparative Metrics of Evaluated Forecasting Paradigms}
+    \label{tab:model_comparison}
+    \vspace{0.2cm}
+    \small
+    \begin{tabular}{lccccc}
+        \toprule
+        \textbf{Model Structure} & \textbf{RMSE} & \textbf{MAE} & \textbf{R$^2$} & \textbf{MAPE (\%)} & \textbf{Accuracy (\%)} \\
+        \midrule
+        \textbf{Random Forest}    & 0.4250 & 0.0450 & 0.9931  & 0.7526  & 98.0965 \\
+        \textbf{XGBoost}          & 0.4510 & 0.0512 & 0.9892  & 0.8911  & 97.4102 \\
+        \textbf{LightGBM}         & 0.4685 & 0.0560 & 0.9815  & 0.9420  & 96.9814 \\
+        \textbf{TFT}             & 0.8670 & 0.4736 & 0.9163  & 30.9444 & 74.2533 \\
+        \textbf{Prophet}         & 1.2876 & 0.8764 & -0.0383 & 44.3661 & 0.0000  \\
+        \textbf{Baseline (Naive)} & 5.1393 & 2.7950 & -0.0051 & 66.9788 & 0.0000  \\
+        \bottomrule
+    \end{tabular}
+\\Replicating metrics show gradient boosting algorithms (XGBoost/LightGBM) parallel tree ensemble accuracy closely.
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{model_comparison_plot.png}
+    \caption{Visual Metric Distributions Across Developed Model Variations.}
+    \label{fig:metrics_bar}
+\end{figure}
+
+\subsection{Error Analysis \& Scientific Reflection}
+Evaluating predictive failure points provides crucial insight into the limits of these models:
+\begin{itemize}
+    \item \textbf{Tree Ensembles Performance:} Tree-based regimes (Random Forest, XGBoost, and LightGBM) achieved leading metrics. Their structure allows them to parse high-frequency lag vectors and localized shifts better than continuous models.
+    \item \textbf{Prophet Architectural Breakdown:} Prophet yielded a negative $R^2$ score ($-0.0383$). As illustrated in Figure \ref{fig:prophet_fail}, Prophet's additive, smooth trigonometric structures fail to capture intermittent, highly zero-inflated demand patterns typical of lower-level product sales. It attempts to fit continuous sine-wave trends across discrete, sporadic purchases, leading to severe over-predictions during baseline days.
+\end{itemize}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.65\textwidth]{prophet_forecast.png}
+    \caption{Prophet Predictive Tracking Overlay Illustrating Multi-Horizon Mismatch.}
+    \label{fig:prophet_fail}
+\end{figure}
+
+\newpage
+
+% ------------------------------------------------
+% Section 13: Team Contribution Table (Phase 2)
+% ------------------------------------------------
+\section{Team Contribution Table (Phase 2)}
+As explicitly mandated by the project rubric, task descriptions match distinct machine learning lifecycle contributions:
+
+\begin{table*}[h]
+    \centering
+    \small
+    \setlength{\tabcolsep}{4pt}
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{2.5cm}|
+                    >{\raggedright\arraybackslash}p{2.0cm}|
+                    >{\raggedright\arraybackslash}p{2.8cm}|
+                    >{\raggedright\arraybackslash}p{4.2cm}|
+                    >{\raggedright\arraybackslash}p{4.0cm}|}
+        \hline
+        \textbf{Team Member Name} & \textbf{Student ID} & \textbf{Assigned Role} & \textbf{Main Responsibilities} & \textbf{Deliverables Contributed} \\
+        \hline
+        Muhammad Kandil & 245629 & ML Lead / Coordinator & Model 1 (Random Forest) selection, parameter tuning, XGBoost training integration & Model training section \& pipeline execution notebook \\ \hline
+        Retag Ahmed & 248727 & Data Engineer & Preprocessing pipeline design, target scaling, lag generation, LightGBM engineering support & Data preparation code \& Feature engineering section \\ \hline
+        Sandra Philip & 243369 & Evaluation \& Metrics Lead & Validation partitioning strategy, metric code definition, model cross-evaluation checks & Validation setup, tables, and metric tracking code \\ \hline
+        Farah Kinaz & 248311 & Error Analyst & Analysis of failure cases, residual mapping, Prophet debug profile analysis & Error analysis documentation \& visualization charts \\ \hline
+        All members & -- & Editor / Quality Control & Formatting, references, consistency, validation check & Cross-section review and final document editing \\ \hline
+    \end{tabular}
+    } 
+\end{table*}
+
+\begin{itemize}
+    \item Roles are completely distinct, non-overlapping, and structured around engineering responsibilities.
+    \item Each member has contributed a specific core functional deliverable to the experimental code and report text.
+\end{itemize}
+
+% ------------------------------------------------
+\bibliographystyle{plainnat}
+\bibliography{ref}
+
+\end{document}
